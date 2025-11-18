@@ -1,0 +1,43 @@
+# Documentation: TestFinModelRatesHW_GOLDEN.testLog
+
+## File Metadata
+
+- **Path**: `golden_tests/golden/TestFinModelRatesHW_GOLDEN.testLog`
+- **Type**: .testLog
+- **Size**: 3,103 bytes
+- **Lines**: 24
+- **Characters**: 3,103
+
+## Original Source
+
+```testLog
+File Created on:20251106_163539
+BANNER,Comparing option on zero coupon bond analytical vs Tree
+HEADER,NUMTIMESTEP,TIME,VTREE_CALL,VTREE_PUT,VANAL CALL,VANAL_PUT,CALLDIFF,PUTDIFF,
+RESULTS,100,0.00066710,1.05082306,1.04479297,1.82927023,1.82389613,0.00603008,0.00537410,
+RESULTS,200,0.00166106,1.04496790,1.04479297,1.82374166,1.82389613,0.00017492,-0.00015447,
+RESULTS,300,0.00286722,1.04684627,1.04479297,1.82572952,1.82389613,0.00205330,0.00183339,
+RESULTS,400,0.00588918,1.04583352,1.04479297,1.82477163,1.82389613,0.00104055,0.00087550,
+BANNER,Pricing bond option on tree to maturity using european bond option tree that goes to expiry.
+HEADER,NUMSTEPS,TIME,EXPIRY_ONLY,EXPIRY_TREE,JAMSHIDIAN,
+RESULTS,50,0.00334930,{'call': np.float64(2.295858512954461), 'put': np.float64(0.0)},{'call': 0.0, 'put': 0.02548296797559893},{'call': np.float64(2.529128573236506e-09), 'put': np.float64(0.02548167444584165)},
+RESULTS,100,0.00654674,{'call': np.float64(2.2958585129560407), 'put': np.float64(0.0)},{'call': 0.0, 'put': 0.025482967974015096},{'call': np.float64(2.529128573236506e-09), 'put': np.float64(0.02548167444584165)},
+RESULTS,150,0.01019621,{'call': np.float64(2.29585851295553), 'put': np.float64(0.0)},{'call': 0.0, 'put': 0.025482967974529747},{'call': np.float64(2.529128573236506e-09), 'put': np.float64(0.02548167444584165)},
+RESULTS,200,0.01392579,{'call': np.float64(2.2958585129635054), 'put': np.float64(0.0)},{'call': 0.0, 'put': 0.025482967966555324},{'call': np.float64(2.529128573236506e-09), 'put': np.float64(0.02548167444584165)},
+RESULTS,250,0.01862335,{'call': np.float64(2.2958585129498097), 'put': np.float64(0.0)},{'call': 0.0, 'put': 0.025482967980250584},{'call': np.float64(2.529128573236506e-09), 'put': np.float64(0.02548167444584165)},
+RESULTS,300,0.02330780,{'call': np.float64(2.295858512927655), 'put': np.float64(0.0)},{'call': 0.0, 'put': 0.025482967992363836},{'call': np.float64(2.529128573236506e-09), 'put': np.float64(0.02548167444584165)},
+RESULTS,350,0.02800536,{'call': np.float64(2.2958585129542857), 'put': np.float64(0.0)},{'call': 0.0, 'put': 0.025482967975773735},{'call': np.float64(2.529128573236506e-09), 'put': np.float64(0.02548167444584165)},
+RESULTS,400,0.03297400,{'call': np.float64(2.2958585129419173), 'put': np.float64(0.0)},{'call': 0.0, 'put': 0.02548296798813849},{'call': np.float64(2.529128573236506e-09), 'put': np.float64(0.02548167444584165)},
+RESULTS,450,0.03861189,{'call': np.float64(2.295858512960832), 'put': np.float64(0.0)},{'call': 0.0, 'put': 0.025482967969225105},{'call': np.float64(2.529128573236506e-09), 'put': np.float64(0.02548167444584165)},
+HEADER,NUMSTEPS,TIME,BOND_ONLY,CALLABLE_BOND,
+RESULTS,100,0.00067401,99.49290341,{'bondwithoption': 105.07677282257332, 'bondpure': 99.51100523432254},
+RESULTS,200,0.00179529,99.49290341,{'bondwithoption': 105.0596852041222, 'bondpure': 99.51100523432257},
+RESULTS,500,0.01029134,99.49290341,{'bondwithoption': 105.05858716824666, 'bondpure': 99.51100523432261},
+RESULTS,1000,0.04266858,99.49290341,{'bondwithoption': 105.06364837795837, 'bondpure': 99.51100523432252},
+
+```
+
+## Overview
+
+This is a .testLog file containing 24 lines.
+

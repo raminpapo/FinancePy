@@ -1,0 +1,30 @@
+# Documentation: TestFinFXOneTouchOption_GOLDEN.testLog
+
+## File Metadata
+
+- **Path**: `golden_tests/golden/TestFinFXOneTouchOption_GOLDEN.testLog`
+- **Type**: .testLog
+- **Size**: 686 bytes
+- **Lines**: 11
+- **Characters**: 686
+
+## Original Source
+
+```testLog
+File Created on:20251106_163528
+HEADER,================================= CASH ONLY,
+HEADER,TYPE,VALUE,VALUE_MC,
+RESULTS,                    TouchOptionTypes.DOWN_AND_IN_CASH_AT_HIT ,  1.01538,  0.98896,
+RESULTS,                 TouchOptionTypes.DOWN_AND_IN_CASH_AT_EXPIRY ,  0.97722,  0.95123,
+RESULTS,               TouchOptionTypes.DOWN_AND_OUT_CASH_OR_NOTHING ,  0.44963,  0.47561,
+HEADER,TYPE,VALUE,VALUE_MC,
+RESULTS,                      TouchOptionTypes.UP_AND_IN_CASH_AT_HIT ,  1.12853,  1.10051,
+RESULTS,                   TouchOptionTypes.UP_AND_IN_CASH_AT_EXPIRY ,  1.08667,  1.05881,
+RESULTS,                 TouchOptionTypes.UP_AND_OUT_CASH_OR_NOTHING ,  0.34018,  0.36804,
+
+```
+
+## Overview
+
+This is a .testLog file containing 11 lines.
+

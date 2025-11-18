@@ -1,0 +1,27 @@
+# Documentation: TestFinModelBlack_GOLDEN.testLog
+
+## File Metadata
+
+- **Path**: `golden_tests/golden/TestFinModelBlack_GOLDEN.testLog`
+- **Type**: .testLog
+- **Size**: 243 bytes
+- **Lines**: 8
+- **Characters**: 243
+
+## Original Source
+
+```testLog
+File Created on:20251106_163535
+HEADER,ITEM,CALL,PUT,
+RESULTS,VALUE,0.00045992,0.01645992,
+RESULTS,DELTA,0.11083470,-0.88916530,
+RESULTS,GAMMA,19.65938047,19.65938047,
+RESULTS,THETA,-0.00045452,-0.00045452,
+RESULTS,VEGA,0.00909050,0.00909050,
+
+```
+
+## Overview
+
+This is a .testLog file containing 8 lines.
+

@@ -1,0 +1,23 @@
+# Documentation: TestFinFXForward_GOLDEN.testLog
+
+## File Metadata
+
+- **Path**: `golden_tests/golden/TestFinFXForward_GOLDEN.testLog`
+- **Type**: .testLog
+- **Size**: 264 bytes
+- **Lines**: 4
+- **Characters**: 264
+
+## Original Source
+
+```testLog
+File Created on:20251106_163527
+HEADER,SPOT FX,FX FWD,VALUE_BS,
+RESULTS,1.30000000,1.33875579,{'value': -2.4977970215119303, 'cash_dom': -249.77970215119302, 'cash_for': -192.13823242399462, 'not_dom': 136.5, 'not_for': 100.0, 'ccy_dom': 'USD', 'ccy_for': 'EUR'},
+
+```
+
+## Overview
+
+This is a .testLog file containing 4 lines.
+

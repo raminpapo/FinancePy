@@ -1,0 +1,44 @@
+# Documentation: TestFinCDSCurve_GOLDEN.testLog
+
+## File Metadata
+
+- **Path**: `golden_tests/golden/TestFinCDSCurve_GOLDEN.testLog`
+- **Type**: .testLog
+- **Size**: 1,472 bytes
+- **Lines**: 25
+- **Characters**: 1,472
+
+## Original Source
+
+```testLog
+File Created on:20251106_163454
+HEADER,T,Q,
+RESULTS,0.00000000,1.00000000,
+RESULTS,1.00000000,0.99156917,
+RESULTS,2.00273973,0.97984033,
+RESULTS,3.00273973,0.96480626,
+RESULTS,4.00273973,0.94646663,
+RESULTS,5.00273973,0.92486033,
+RESULTS,6.00547945,0.90000245,
+RESULTS,7.00547945,0.87204775,
+RESULTS,8.00547945,0.84104851,
+RESULTS,9.00547945,0.80711424,
+RESULTS,10.00821918,0.77031646,
+HEADER,CONTRACT,VALUE,
+RESULTS,1,{'dirty_pv': np.float64(-8.5822221080889e-06), 'clean_pv': np.float64(-8.5822221080889e-06)},
+RESULTS,2,{'dirty_pv': np.float64(0.006584096703591058), 'clean_pv': np.float64(0.006584096703591058)},
+RESULTS,3,{'dirty_pv': np.float64(-5.102145587443374e-05), 'clean_pv': np.float64(-5.102145587443374e-05)},
+RESULTS,4,{'dirty_pv': np.float64(-9.587727981852368e-05), 'clean_pv': np.float64(-9.587727981852368e-05)},
+RESULTS,5,{'dirty_pv': np.float64(-0.00016372561367461458), 'clean_pv': np.float64(-0.00016372561367461458)},
+RESULTS,6,{'dirty_pv': np.float64(-0.00026487692957744), 'clean_pv': np.float64(-0.00026487692957744)},
+RESULTS,7,{'dirty_pv': np.float64(0.021134418835572433), 'clean_pv': np.float64(0.021134418835572433)},
+RESULTS,8,{'dirty_pv': np.float64(0.011145475073135458), 'clean_pv': np.float64(0.011145475073135458)},
+RESULTS,9,{'dirty_pv': np.float64(-0.0008181590383173898), 'clean_pv': np.float64(-0.0008181590383173898)},
+RESULTS,10,{'dirty_pv': np.float64(-0.0011456689971964806), 'clean_pv': np.float64(-0.0011456689971964806)},
+
+```
+
+## Overview
+
+This is a .testLog file containing 25 lines.
+

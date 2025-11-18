@@ -1,0 +1,33 @@
+# Documentation: TestFinIborCapVolCurve_GOLDEN.testLog
+
+## File Metadata
+
+- **Path**: `golden_tests/golden/TestFinIborCapVolCurve_GOLDEN.testLog`
+- **Type**: .testLog
+- **Size**: 469 bytes
+- **Lines**: 14
+- **Characters**: 469
+
+## Original Source
+
+```testLog
+File Created on:20251106_163531
+HEADER,DATE,CAPVOL,CAPLETVOL,
+RESULTS,01-JAN-2020, 15.500,  15.50,
+RESULTS,01-JAN-2021, 15.500,  15.50,
+RESULTS,01-JAN-2022, 18.250,  20.64,
+RESULTS,01-JAN-2023, 17.910,  17.21,
+RESULTS,01-JAN-2024, 17.740,  17.22,
+RESULTS,01-JAN-2025, 17.270,  15.25,
+RESULTS,01-JAN-2026, 16.790,  14.15,
+RESULTS,01-JAN-2027, 16.300,  12.98,
+RESULTS,01-JAN-2028, 16.010,  13.81,
+RESULTS,01-JAN-2029, 15.760,  13.60,
+RESULTS,01-JAN-2030, 15.540,  13.40,
+
+```
+
+## Overview
+
+This is a .testLog file containing 14 lines.
+

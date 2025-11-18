@@ -1,0 +1,106 @@
+# Documentation: composite_discount_curve.py
+
+## File Metadata
+
+- **Path**: `financepy/market/curves/composite_discount_curve.py`
+- **Type**: .py
+- **Size**: 2,148 bytes
+- **Lines**: 70
+- **Characters**: 2,148
+
+## Original Source
+
+```py
+# Copyright (C) 2018, 2019, 2020 Dominic O'Kane
+
+
+from typing import List, Union
+
+import numpy as np
+
+from ...utils.helpers import label_to_string
+from ...utils.helpers import check_argument_types
+from ...market.curves.discount_curve import DiscountCurve
+
+########################################################################################
+
+
+class CompositeDiscountCurve(DiscountCurve):
+    """
+    A discount curve that is a sum (in rates) of 'children' discount curves
+    """
+
+    ####################################################################################
+
+    def __init__(self, child_curves: List[DiscountCurve]):
+        """
+        Create a discount curve that is a sum (in rates) of other
+        discount curves
+        """
+
+        check_argument_types(self.__init__, locals())
+        assert len(child_curves) > 0, "Empty list of child curves is not supported"
+
+        self._children = child_curves
+
+        self.value_dt = self._children[0].value_dt
+        assert all(
+            c.value_dt == self.value_dt for c in self._children
+        ), "Child curves must all have the same valuation date"
+
+        # Read off the first child
+        self.dc_type = self._children[0].dc_type
+
+    ####################################################################################
+
+    def df_t(self, t: Union[float, np.ndarray]):
+        """
+        Return discount factors given a single or vector of dates.
+        ParentRate = Sum of children rates => Parent DF = product of
+        children dfs
+        """
+
+        dfs = np.ones_like(np.atleast_1d(t), dtype=float)
+        for c in self._children:
+            dfc = c.df_t(t)
+            dfs *= dfc
+
+        return dfs
+
+    ####################################################################################
+
+    def __repr__(self):
+
+        s = label_to_string("OBJECT TYPE", type(self).__name__)
+        s += label_to_string("CHILDREN", (self._children))
+        return s
+
+    ####################################################################################
+
+    def _print(self):
+        """Simple print function for backward compatibility."""
+        print(self)
+
+```
+
+## Overview
+
+**Python Module Analysis**
+
+### Imports (5)
+
+- `from typing import List, Union`
+- `import numpy as np`
+- `from ...utils.helpers import label_to_string`
+- `from ...utils.helpers import check_argument_types`
+- `from ...market.curves.discount_curve import DiscountCurve`
+
+### Classes (1)
+
+- **CompositeDiscountCurve**
+  - Methods: __init__, df_t, __repr__, _print
+
+### Module Docstring
+
+A discount curve that is a sum (in rates) of 'children' discount curves
+

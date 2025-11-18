@@ -1,0 +1,846 @@
+# Documentation: FINCDS_ComparisonWithMarkitCDSModelV2.ipynb
+
+## File Metadata
+
+- **Path**: `notebooks/products/credit/FINCDS_ComparisonWithMarkitCDSModelV2.ipynb`
+- **Type**: .ipynb
+- **Size**: 24,661 bytes
+- **Lines**: 827
+- **Characters**: 24,661
+
+## Original Source
+
+```ipynb
+{
+ "cells": [
+  {
+   "attachments": {},
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "# Creating and Valuing a CDS Contract"
+   ]
+  },
+  {
+   "attachments": {},
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "Replicating Markit Pricing on 20 Aug 2020"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 1,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:21:41.901566Z",
+     "iopub.status.busy": "2025-09-14T22:21:41.901205Z",
+     "iopub.status.idle": "2025-09-14T22:21:42.127571Z",
+     "shell.execute_reply": "2025-09-14T22:21:42.127188Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "import numpy as np\n",
+    "import matplotlib.pyplot as plt"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 2,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:21:42.129167Z",
+     "iopub.status.busy": "2025-09-14T22:21:42.128996Z",
+     "iopub.status.idle": "2025-09-14T22:21:43.628483Z",
+     "shell.execute_reply": "2025-09-14T22:21:43.628167Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "from financepy.utils import *\n",
+    "from financepy.products.rates import *\n",
+    "from financepy.products.credit import *"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 3,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:21:43.630137Z",
+     "iopub.status.busy": "2025-09-14T22:21:43.629919Z",
+     "iopub.status.idle": "2025-09-14T22:21:43.646580Z",
+     "shell.execute_reply": "2025-09-14T22:21:43.646307Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "value_dt = Date(20, 8, 2020)"
+   ]
+  },
+  {
+   "attachments": {},
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## Build Ibor Curve"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 4,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:21:43.647773Z",
+     "iopub.status.busy": "2025-09-14T22:21:43.647666Z",
+     "iopub.status.idle": "2025-09-14T22:21:43.649712Z",
+     "shell.execute_reply": "2025-09-14T22:21:43.649453Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "settle_dt = Date(24, 8, 2020)\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 5,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:21:43.651395Z",
+     "iopub.status.busy": "2025-09-14T22:21:43.651296Z",
+     "iopub.status.idle": "2025-09-14T22:21:43.674772Z",
+     "shell.execute_reply": "2025-09-14T22:21:43.674367Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "dc_type = DayCountTypes.ACT_360\n",
+    "depo1 = IborDeposit(settle_dt, \"1M\", 0.001709, dc_type)\n",
+    "depo2 = IborDeposit(settle_dt, \"2M\", 0.002123, dc_type)\n",
+    "depo3 = IborDeposit(settle_dt, \"3M\", 0.002469, dc_type)\n",
+    "depo4 = IborDeposit(settle_dt, \"6M\", 0.003045, dc_type)\n",
+    "depo5 = IborDeposit(settle_dt, \"12M\", 0.004449, dc_type)\n",
+    "depos = [depo1,depo2,depo3,depo4,depo5]\n",
+    "\n",
+    "swap_type = SwapTypes.PAY\n",
+    "dc_type = DayCountTypes.THIRTY_E_360_ISDA\n",
+    "fixed_freq = FrequencyTypes.SEMI_ANNUAL\n",
+    "swap1 = IborSwap(settle_dt,\"2Y\", swap_type, 0.002155,fixed_freq,dc_type)\n",
+    "swap2 = IborSwap(settle_dt,\"3Y\", swap_type, 0.002305,fixed_freq,dc_type)\n",
+    "swap3 = IborSwap(settle_dt,\"4Y\", swap_type, 0.002665,fixed_freq,dc_type)\n",
+    "swap4 = IborSwap(settle_dt,\"5Y\", swap_type, 0.003290,fixed_freq,dc_type)\n",
+    "swap5 = IborSwap(settle_dt,\"6Y\", swap_type, 0.004025,fixed_freq,dc_type)\n",
+    "swap6 = IborSwap(settle_dt,\"7Y\", swap_type, 0.004725,fixed_freq,dc_type)\n",
+    "swap7 = IborSwap(settle_dt,\"8Y\", swap_type, 0.005430,fixed_freq,dc_type)\n",
+    "swap8 = IborSwap(settle_dt,\"9Y\", swap_type, 0.006075,fixed_freq,dc_type)\n",
+    "swap9 = IborSwap(settle_dt,\"10Y\", swap_type, 0.006640,fixed_freq,dc_type)\n",
+    "swaps = [swap1,swap2,swap3,swap4,swap5,swap6,swap7,swap8,swap9]\n",
+    "\n",
+    "libor_curve = IborSingleCurve(value_dt, depos, [], swaps)"
+   ]
+  },
+  {
+   "attachments": {},
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## Creating a CDS Contract"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 6,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:21:43.676141Z",
+     "iopub.status.busy": "2025-09-14T22:21:43.675961Z",
+     "iopub.status.idle": "2025-09-14T22:21:43.678709Z",
+     "shell.execute_reply": "2025-09-14T22:21:43.678384Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "effective_dt = Date(20, 6, 2018)\n",
+    "maturity_dt = Date(20, 6, 2025)\n",
+    "running_cpn = 0.05\n",
+    "notional = ONE_MILLION\n",
+    "long_protection = True"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 7,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:21:43.679660Z",
+     "iopub.status.busy": "2025-09-14T22:21:43.679553Z",
+     "iopub.status.idle": "2025-09-14T22:21:43.681779Z",
+     "shell.execute_reply": "2025-09-14T22:21:43.681525Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "cds_contract = CDS(effective_dt, maturity_dt, running_cpn, notional, long_protection)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 8,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:21:43.682722Z",
+     "iopub.status.busy": "2025-09-14T22:21:43.682573Z",
+     "iopub.status.idle": "2025-09-14T22:21:43.686149Z",
+     "shell.execute_reply": "2025-09-14T22:21:43.685740Z"
+    }
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "OBJECT TYPE: CDS\n",
+      "STEP-IN DATE: 20-JUN-2018\n",
+      "MATURITY: 20-JUN-2025\n",
+      "NOTIONAL: 1000000\n",
+      "RUN COUPON: 500.0bp\n",
+      "DAYCOUNT: DayCountTypes.ACT_360\n",
+      "FREQUENCY: FrequencyTypes.QUARTERLY\n",
+      "CALENDAR: CalendarTypes.WEEKEND\n",
+      "BUSDAYRULE: BusDayAdjustTypes.FOLLOWING\n",
+      "DATEGENRULE: DateGenRuleTypes.BACKWARD\n",
+      "ACCRUED DAYS: 0.0\n",
+      "PAYMENT_dt, YEAR_FRAC, ACCRUAL_START, ACCRUAL_END, FLOW\n",
+      "20-SEP-2018,     0.255556, 20-JUN-2018, 19-SEP-2018, 12777.777778\n",
+      "20-DEC-2018,     0.252778, 20-SEP-2018, 19-DEC-2018, 12638.888889\n",
+      "20-MAR-2019,     0.250000, 20-DEC-2018, 19-MAR-2019, 12500.000000\n",
+      "20-JUN-2019,     0.255556, 20-MAR-2019, 19-JUN-2019, 12777.777778\n",
+      "20-SEP-2019,     0.255556, 20-JUN-2019, 19-SEP-2019, 12777.777778\n",
+      "20-DEC-2019,     0.252778, 20-SEP-2019, 19-DEC-2019, 12638.888889\n",
+      "20-MAR-2020,     0.252778, 20-DEC-2019, 19-MAR-2020, 12638.888889\n",
+      "22-JUN-2020,     0.261111, 20-MAR-2020, 21-JUN-2020, 13055.555556\n",
+      "21-SEP-2020,     0.252778, 22-JUN-2020, 20-SEP-2020, 12638.888889\n",
+      "21-DEC-2020,     0.252778, 21-SEP-2020, 20-DEC-2020, 12638.888889\n",
+      "22-MAR-2021,     0.252778, 21-DEC-2020, 21-MAR-2021, 12638.888889\n",
+      "21-JUN-2021,     0.252778, 22-MAR-2021, 20-JUN-2021, 12638.888889\n",
+      "20-SEP-2021,     0.252778, 21-JUN-2021, 19-SEP-2021, 12638.888889\n",
+      "20-DEC-2021,     0.252778, 20-SEP-2021, 19-DEC-2021, 12638.888889\n",
+      "21-MAR-2022,     0.252778, 20-DEC-2021, 20-MAR-2022, 12638.888889\n",
+      "20-JUN-2022,     0.252778, 21-MAR-2022, 19-JUN-2022, 12638.888889\n",
+      "20-SEP-2022,     0.255556, 20-JUN-2022, 19-SEP-2022, 12777.777778\n",
+      "20-DEC-2022,     0.252778, 20-SEP-2022, 19-DEC-2022, 12638.888889\n",
+      "20-MAR-2023,     0.250000, 20-DEC-2022, 19-MAR-2023, 12500.000000\n",
+      "20-JUN-2023,     0.255556, 20-MAR-2023, 19-JUN-2023, 12777.777778\n",
+      "20-SEP-2023,     0.255556, 20-JUN-2023, 19-SEP-2023, 12777.777778\n",
+      "20-DEC-2023,     0.252778, 20-SEP-2023, 19-DEC-2023, 12638.888889\n",
+      "20-MAR-2024,     0.252778, 20-DEC-2023, 19-MAR-2024, 12638.888889\n",
+      "20-JUN-2024,     0.255556, 20-MAR-2024, 19-JUN-2024, 12777.777778\n",
+      "20-SEP-2024,     0.255556, 20-JUN-2024, 19-SEP-2024, 12777.777778\n",
+      "20-DEC-2024,     0.252778, 20-SEP-2024, 19-DEC-2024, 12638.888889\n",
+      "20-MAR-2025,     0.250000, 20-DEC-2024, 19-MAR-2025, 12500.000000\n",
+      "20-JUN-2025,     0.258333, 20-MAR-2025, 20-JUN-2025, 12916.666667\n"
+     ]
+    }
+   ],
+   "source": [
+    "print(cds_contract)"
+   ]
+  },
+  {
+   "attachments": {},
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "# Build a CDS Curve"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 9,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:21:43.687248Z",
+     "iopub.status.busy": "2025-09-14T22:21:43.687123Z",
+     "iopub.status.idle": "2025-09-14T22:21:43.688938Z",
+     "shell.execute_reply": "2025-09-14T22:21:43.688691Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "cdsSpread = 0.01"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 10,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:21:43.689852Z",
+     "iopub.status.busy": "2025-09-14T22:21:43.689743Z",
+     "iopub.status.idle": "2025-09-14T22:21:43.692919Z",
+     "shell.execute_reply": "2025-09-14T22:21:43.692607Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "cds1 = CDS(settle_dt, \"6M\", cdsSpread)\n",
+    "cds2 = CDS(settle_dt, \"1Y\", cdsSpread)\n",
+    "cds3 = CDS(settle_dt, \"2Y\", cdsSpread)\n",
+    "cds4 = CDS(settle_dt, \"3Y\", cdsSpread)\n",
+    "cds5 = CDS(settle_dt, \"4Y\", cdsSpread)\n",
+    "cds6 = CDS(settle_dt, \"5Y\", cdsSpread)\n",
+    "cds7 = CDS(settle_dt, \"7Y\", cdsSpread)\n",
+    "cds8 = CDS(settle_dt, \"10Y\", cdsSpread)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 11,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:21:43.693782Z",
+     "iopub.status.busy": "2025-09-14T22:21:43.693655Z",
+     "iopub.status.idle": "2025-09-14T22:21:43.695921Z",
+     "shell.execute_reply": "2025-09-14T22:21:43.695672Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "cdss = [cds1, cds2, cds3] #, cds4, cds5, cds6, cds7, cds8]"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 12,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:21:43.696963Z",
+     "iopub.status.busy": "2025-09-14T22:21:43.696859Z",
+     "iopub.status.idle": "2025-09-14T22:21:43.699272Z",
+     "shell.execute_reply": "2025-09-14T22:21:43.699050Z"
+    }
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "OBJECT TYPE: CDS\n",
+      "STEP-IN DATE: 24-AUG-2020\n",
+      "MATURITY: 20-SEP-2022\n",
+      "NOTIONAL: 1000000\n",
+      "RUN COUPON: 100.0bp\n",
+      "DAYCOUNT: DayCountTypes.ACT_360\n",
+      "FREQUENCY: FrequencyTypes.QUARTERLY\n",
+      "CALENDAR: CalendarTypes.WEEKEND\n",
+      "BUSDAYRULE: BusDayAdjustTypes.FOLLOWING\n",
+      "DATEGENRULE: DateGenRuleTypes.BACKWARD\n",
+      "ACCRUED DAYS: 63.0\n",
+      "PAYMENT_dt, YEAR_FRAC, ACCRUAL_START, ACCRUAL_END, FLOW\n",
+      "21-SEP-2020,     0.252778, 22-JUN-2020, 20-SEP-2020,  2527.777778\n",
+      "21-DEC-2020,     0.252778, 21-SEP-2020, 20-DEC-2020,  2527.777778\n",
+      "22-MAR-2021,     0.252778, 21-DEC-2020, 21-MAR-2021,  2527.777778\n",
+      "21-JUN-2021,     0.252778, 22-MAR-2021, 20-JUN-2021,  2527.777778\n",
+      "20-SEP-2021,     0.252778, 21-JUN-2021, 19-SEP-2021,  2527.777778\n",
+      "20-DEC-2021,     0.252778, 20-SEP-2021, 19-DEC-2021,  2527.777778\n",
+      "21-MAR-2022,     0.252778, 20-DEC-2021, 20-MAR-2022,  2527.777778\n",
+      "20-JUN-2022,     0.252778, 21-MAR-2022, 19-JUN-2022,  2527.777778\n",
+      "20-SEP-2022,     0.258333, 20-JUN-2022, 20-SEP-2022,  2583.333333\n"
+     ]
+    }
+   ],
+   "source": [
+    "print(cds3)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 13,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:21:43.700539Z",
+     "iopub.status.busy": "2025-09-14T22:21:43.700260Z",
+     "iopub.status.idle": "2025-09-14T22:21:43.703063Z",
+     "shell.execute_reply": "2025-09-14T22:21:43.702729Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "recovery_rate = 0.40"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 14,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:21:43.703956Z",
+     "iopub.status.busy": "2025-09-14T22:21:43.703843Z",
+     "iopub.status.idle": "2025-09-14T22:21:43.706194Z",
+     "shell.execute_reply": "2025-09-14T22:21:43.705899Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "issuer_curve = CDSCurve(value_dt, cdss, libor_curve, recovery_rate)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 15,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:21:43.707850Z",
+     "iopub.status.busy": "2025-09-14T22:21:43.707737Z",
+     "iopub.status.idle": "2025-09-14T22:21:43.710150Z",
+     "shell.execute_reply": "2025-09-14T22:21:43.709906Z"
+    }
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "XXXXX\n",
+      "[1.         0.99019222 0.98179792 0.99862724]\n",
+      "OBJECT TYPE: CDSCurve\n",
+      "TIME,SURVIVAL_PROBABILITY\n",
+      " 0.0000000,  1.0000000\n",
+      " 0.5808219,  0.9901922\n",
+      " 1.0849315,  0.9817979\n",
+      " 2.0849315,  0.9986272\n"
+     ]
+    }
+   ],
+   "source": [
+    "print(issuer_curve)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 16,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:21:43.710966Z",
+     "iopub.status.busy": "2025-09-14T22:21:43.710877Z",
+     "iopub.status.idle": "2025-09-14T22:21:43.713374Z",
+     "shell.execute_reply": "2025-09-14T22:21:43.713140Z"
+    }
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "PAYMENT_dt      YEAR_FRAC      FLOW           DF       SURV_PROB      NPV\n",
+      "    21-SEP-2020   0.252778     12638.89     0.999848     0.998513     12618.18\n",
+      "    21-DEC-2020   0.252778     12638.89     0.999079     0.994298     12555.25\n",
+      "    22-MAR-2021   0.252778     12638.89     0.998005     0.990101     12488.80\n",
+      "    21-JUN-2021   0.252778     12638.89     0.996528     0.985941     12417.93\n",
+      "    20-SEP-2021   0.252778     12638.89     0.995505     0.981798     12353.06\n",
+      "    20-DEC-2021   0.252778     12638.89     0.995554     0.985967     12406.13\n",
+      "    21-MAR-2022   0.252778     12638.89     0.995603     0.990154     12459.42\n",
+      "    20-JUN-2022   0.252778     12638.89     0.995652     0.994358     12512.94\n",
+      "    20-SEP-2022   0.255556     12777.78     0.995495     0.998627     12702.75\n",
+      "    20-DEC-2022   0.252778     12638.89     0.994848     1.002868     12609.84\n",
+      "    20-MAR-2023   0.250000     12500.00     0.994209     1.007079     12515.59\n",
+      "    20-JUN-2023   0.255556     12777.78     0.993556     1.011403     12840.20\n",
+      "    20-SEP-2023   0.255556     12777.78     0.992820     1.015745     12885.78\n",
+      "    20-DEC-2023   0.252778     12638.89     0.991895     1.020058     12787.91\n",
+      "    20-MAR-2024   0.252778     12638.89     0.990971     1.024390     12830.25\n",
+      "    20-JUN-2024   0.255556     12777.78     0.990038     1.028788     13014.66\n",
+      "    20-SEP-2024   0.255556     12777.78     0.988964     1.033204     13056.35\n",
+      "    20-DEC-2024   0.252778     12638.89     0.987528     1.037592     12950.45\n",
+      "    20-MAR-2025   0.250000     12500.00     0.986110     1.041949     12843.46\n",
+      "    20-JUN-2025   0.258333     12916.67     0.984663     1.046422     13309.00\n"
+     ]
+    }
+   ],
+   "source": [
+    "cds_contract.print_payments(value_dt, issuer_curve)"
+   ]
+  },
+  {
+   "attachments": {},
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "# Valuation"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 17,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:21:43.714200Z",
+     "iopub.status.busy": "2025-09-14T22:21:43.714111Z",
+     "iopub.status.idle": "2025-09-14T22:21:43.716143Z",
+     "shell.execute_reply": "2025-09-14T22:21:43.715892Z"
+    }
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "FAIR CDS SPREAD   98.06958 bp\n"
+     ]
+    }
+   ],
+   "source": [
+    "spd = cds_contract.par_spread(settle_dt, issuer_curve, recovery_rate) * 10000.0\n",
+    "print(\"FAIR CDS SPREAD %10.5f bp\"% spd)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 18,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:21:43.717437Z",
+     "iopub.status.busy": "2025-09-14T22:21:43.717199Z",
+     "iopub.status.idle": "2025-09-14T22:21:43.720459Z",
+     "shell.execute_reply": "2025-09-14T22:21:43.720301Z"
+    }
+   },
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "(np.float64(-277643.4680973297),\n",
+       " np.float64(-277643.4680973297),\n",
+       " np.float64(739.3620553330984),\n",
+       " np.float64(34.348535622586496))"
+      ]
+     },
+     "execution_count": 18,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "cds_contract.value_fast_approx(settle_dt, 0.004, 0.01, 0.40, 0.40)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 19,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:21:43.721308Z",
+     "iopub.status.busy": "2025-09-14T22:21:43.721215Z",
+     "iopub.status.idle": "2025-09-14T22:21:43.723016Z",
+     "shell.execute_reply": "2025-09-14T22:21:43.722805Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "v = cds_contract.value(settle_dt, issuer_curve, recovery_rate)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 20,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:21:43.723835Z",
+     "iopub.status.busy": "2025-09-14T22:21:43.723744Z",
+     "iopub.status.idle": "2025-09-14T22:21:43.725414Z",
+     "shell.execute_reply": "2025-09-14T22:21:43.725197Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "dirty_pv = v['dirty_pv']\n",
+    "clean_pv = v['clean_pv']"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 21,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:21:43.726240Z",
+     "iopub.status.busy": "2025-09-14T22:21:43.726143Z",
+     "iopub.status.idle": "2025-09-14T22:21:43.728446Z",
+     "shell.execute_reply": "2025-09-14T22:21:43.728205Z"
+    }
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "DIRTY VALUE   -204056.83\n",
+      "CLEAN VALUE   -204056.83\n"
+     ]
+    }
+   ],
+   "source": [
+    "print(\"DIRTY VALUE %12.2f\"% dirty_pv)\n",
+    "print(\"CLEAN VALUE %12.2f\"% clean_pv)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 22,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:21:43.729239Z",
+     "iopub.status.busy": "2025-09-14T22:21:43.729151Z",
+     "iopub.status.idle": "2025-09-14T22:21:43.731023Z",
+     "shell.execute_reply": "2025-09-14T22:21:43.730820Z"
+    }
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "CLEAN PRICE   120.405683\n"
+     ]
+    }
+   ],
+   "source": [
+    "cleanp = cds_contract.clean_price(settle_dt, issuer_curve, recovery_rate)\n",
+    "print(\"CLEAN PRICE %12.6f\"% cleanp)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 23,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:21:43.731967Z",
+     "iopub.status.busy": "2025-09-14T22:21:43.731863Z",
+     "iopub.status.idle": "2025-09-14T22:21:43.734038Z",
+     "shell.execute_reply": "2025-09-14T22:21:43.733828Z"
+    }
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "ACCRUED_DAYS 0.0\n"
+     ]
+    }
+   ],
+   "source": [
+    "accrued_days = cds_contract.accrued_days()\n",
+    "print(\"ACCRUED_DAYS\", accrued_days)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 24,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:21:43.735288Z",
+     "iopub.status.busy": "2025-09-14T22:21:43.735167Z",
+     "iopub.status.idle": "2025-09-14T22:21:43.737728Z",
+     "shell.execute_reply": "2025-09-14T22:21:43.737346Z"
+    }
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "ACCRUED_COUPON -0.0\n"
+     ]
+    }
+   ],
+   "source": [
+    "accrued_interest = cds_contract.accrued_interest()\n",
+    "print(\"ACCRUED_COUPON\", accrued_interest)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 25,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:21:43.738775Z",
+     "iopub.status.busy": "2025-09-14T22:21:43.738674Z",
+     "iopub.status.idle": "2025-09-14T22:21:43.741093Z",
+     "shell.execute_reply": "2025-09-14T22:21:43.740855Z"
+    }
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "prot_PV 49789.13523268381\n"
+     ]
+    }
+   ],
+   "source": [
+    "prot_pv = cds_contract.prot_leg_pv(settle_dt, issuer_curve, recovery_rate)\n",
+    "print(\"prot_PV\", prot_pv)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 26,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:21:43.741963Z",
+     "iopub.status.busy": "2025-09-14T22:21:43.741871Z",
+     "iopub.status.idle": "2025-09-14T22:21:43.744542Z",
+     "shell.execute_reply": "2025-09-14T22:21:43.744226Z"
+    }
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "PREMIUM_PV 253845.9652375273\n"
+     ]
+    }
+   ],
+   "source": [
+    "premPV = cds_contract.premium_leg_pv(settle_dt, issuer_curve, recovery_rate)\n",
+    "print(\"PREMIUM_PV\", premPV)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 27,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:21:43.745542Z",
+     "iopub.status.busy": "2025-09-14T22:21:43.745441Z",
+     "iopub.status.idle": "2025-09-14T22:21:43.747759Z",
+     "shell.execute_reply": "2025-09-14T22:21:43.747571Z"
+    }
+   },
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "{'dirty_rpv01': np.float64(5.076919304750546),\n",
+       " 'clean_rpv01': np.float64(5.076919304750546)}"
+      ]
+     },
+     "execution_count": 27,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "cds_contract.risky_pv01(settle_dt, issuer_curve)"
+   ]
+  },
+  {
+   "attachments": {},
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## Risk Measures"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 28,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:21:43.748731Z",
+     "iopub.status.busy": "2025-09-14T22:21:43.748610Z",
+     "iopub.status.idle": "2025-09-14T22:21:43.754622Z",
+     "shell.execute_reply": "2025-09-14T22:21:43.753996Z"
+    }
+   },
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "np.float64(481.191277438571)"
+      ]
+     },
+     "execution_count": 28,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "cds_contract.credit_dv01(settle_dt, issuer_curve, recovery_rate)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 29,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:21:43.755647Z",
+     "iopub.status.busy": "2025-09-14T22:21:43.755525Z",
+     "iopub.status.idle": "2025-09-14T22:21:43.772408Z",
+     "shell.execute_reply": "2025-09-14T22:21:43.772005Z"
+    }
+   },
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "np.float64(50.131044757930795)"
+      ]
+     },
+     "execution_count": 29,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "cds_contract.interest_dv01(settle_dt, issuer_curve, recovery_rate)"
+   ]
+  },
+  {
+   "attachments": {},
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "Copyright (c) 2020 Dominic O'Kane"
+   ]
+  },
+  {
+   "attachments": {},
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": []
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "base",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "codemirror_mode": {
+    "name": "ipython",
+    "version": 3
+   },
+   "file_extension": ".py",
+   "mimetype": "text/x-python",
+   "name": "python",
+   "nbconvert_exporter": "python",
+   "pygments_lexer": "ipython3",
+   "version": "3.13.7"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 2
+}
+
+```
+
+## Overview
+
+This is a .ipynb file containing 827 lines.
+

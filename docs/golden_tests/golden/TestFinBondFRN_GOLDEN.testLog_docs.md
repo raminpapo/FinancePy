@@ -1,0 +1,50 @@
+# Documentation: TestFinBondFRN_GOLDEN.testLog
+
+## File Metadata
+
+- **Path**: `golden_tests/golden/TestFinBondFRN_GOLDEN.testLog`
+- **Type**: .testLog
+- **Size**: 1,168 bytes
+- **Lines**: 31
+- **Characters**: 1,168
+
+## Original Source
+
+```testLog
+File Created on:20251106_163439
+BANNER,BLOOMBERG CITIGROUP FRN EXAMPLE
+HEADER,FIELD,VALUE,
+RESULTS,Discount Margin (bp) = ,103.19847467,
+RESULTS,Dirty Price = ,97.02662156,
+RESULTS,Last Coupon Date = ,10-MAY-2017,
+RESULTS,Accrued Days = ,71,
+RESULTS,Accrued Amount = ,0.00233622,
+RESULTS,Dollar Principal = ,97.02428534,
+RESULTS,Dollar Rate Duration = ,5.11480985,
+RESULTS,Modified Rate Duration = ,0.05271553,
+RESULTS,Macauley Duration = ,0.05300765,
+RESULTS,Convexity = ,0.00005558,
+RESULTS,Dollar Credit Duration = ,401.06359017,
+RESULTS,Modified Credit Duration = ,4.13354174,
+BANNER,BLOOMBERG CITIGROUP FRN EXAMPLE II
+HEADER,FIELD,VALUE,
+RESULTS,Discount Margin (bp) = ,123.06229098,
+RESULTS,Dirty Price = ,93.13148611,
+RESULTS,Last Coupon Date = ,03-FEB-2014,
+RESULTS,Accrued Days = ,55,
+RESULTS,Accrued Amount = ,0.00051486,
+RESULTS,Dollar Principal = ,93.13097125,
+RESULTS,Dollar Rate Duration = ,31.89582765,
+RESULTS,Modified Rate Duration = ,0.34248168,
+RESULTS,Macauley Duration = ,0.34516609,
+RESULTS,Convexity = ,0.00234587,
+RESULTS,Principal = ,93.13097125,
+RESULTS,Dollar Credit Duration = ,563.26238203,
+RESULTS,Modified Credit Duration = ,6.04803387,
+
+```
+
+## Overview
+
+This is a .testLog file containing 31 lines.
+

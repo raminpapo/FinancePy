@@ -1,0 +1,176 @@
+# Documentation: FINIBORSINGLECURVE_BuildingASimpleIborCurve.ipynb
+
+## File Metadata
+
+- **Path**: `notebooks/products/rates/FINIBORSINGLECURVE_BuildingASimpleIborCurve.ipynb`
+- **Type**: .ipynb
+- **Size**: 4,676 bytes
+- **Lines**: 157
+- **Characters**: 4,520
+
+## Original Source
+
+```ipynb
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "# Building a Simple Ibor Single Curve"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "Simple Ibor curve that assumes Ibor discounting."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 1,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:24:48.616013Z",
+     "iopub.status.busy": "2025-09-14T22:24:48.615865Z",
+     "iopub.status.idle": "2025-09-14T22:24:48.844800Z",
+     "shell.execute_reply": "2025-09-14T22:24:48.844300Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "import numpy as np\n",
+    "import matplotlib.pyplot as plt"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 2,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:24:48.846687Z",
+     "iopub.status.busy": "2025-09-14T22:24:48.846441Z",
+     "iopub.status.idle": "2025-09-14T22:24:49.864655Z",
+     "shell.execute_reply": "2025-09-14T22:24:49.864313Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "from financepy.utils import *\n",
+    "from financepy.products.rates import *"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 3,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:24:49.866208Z",
+     "iopub.status.busy": "2025-09-14T22:24:49.865996Z",
+     "iopub.status.idle": "2025-09-14T22:24:49.883978Z",
+     "shell.execute_reply": "2025-09-14T22:24:49.883556Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "value_dt = Date(18, 9, 2019)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## Building the Curve"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 4,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:24:49.886101Z",
+     "iopub.status.busy": "2025-09-14T22:24:49.885934Z",
+     "iopub.status.idle": "2025-09-14T22:24:49.898797Z",
+     "shell.execute_reply": "2025-09-14T22:24:49.898393Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "depo_dcc_type = DayCountTypes.THIRTY_E_360_ISDA\n",
+    "depos = []\n",
+    "spot_days = 2\n",
+    "settle_dt = value_dt.add_weekdays(spot_days)\n",
+    "\n",
+    "depo = IborDeposit(settle_dt, \"1M\", 0.0200, depo_dcc_type); depos.append(depo)\n",
+    "depo = IborDeposit(settle_dt, \"3M\", 0.0230, depo_dcc_type); depos.append(depo)\n",
+    "depo = IborDeposit(settle_dt, \"6M\", 0.0250, depo_dcc_type); depos.append(depo)\n",
+    "depo = IborDeposit(settle_dt, \"9M\", 0.0280, depo_dcc_type); depos.append(depo)\n",
+    "depo = IborDeposit(settle_dt, \"12M\", 0.0310, depo_dcc_type); depos.append(depo)\n",
+    "\n",
+    "swaps = []\n",
+    "swap_type = SwapTypes.PAY\n",
+    "fixed_dcc_type = DayCountTypes.ACT_365F\n",
+    "fixed_freq_type = FrequencyTypes.SEMI_ANNUAL\n",
+    "\n",
+    "swap = IborSwap(settle_dt, \"2Y\", swap_type, 0.0320, fixed_freq_type, fixed_dcc_type); swaps.append(swap)\n",
+    "swap = IborSwap(settle_dt, \"3Y\", swap_type, 0.0350, fixed_freq_type, fixed_dcc_type); swaps.append(swap)\n",
+    "swap = IborSwap(settle_dt, \"4Y\", swap_type, 0.0375, fixed_freq_type, fixed_dcc_type); swaps.append(swap)\n",
+    "swap = IborSwap(settle_dt, \"5Y\", swap_type, 0.0400, fixed_freq_type, fixed_dcc_type); swaps.append(swap)\n",
+    "swap = IborSwap(settle_dt, \"7Y\", swap_type, 0.0420, fixed_freq_type, fixed_dcc_type); swaps.append(swap)\n",
+    "swap = IborSwap(settle_dt, \"10Y\", swap_type, 0.0410, fixed_freq_type, fixed_dcc_type); swaps.append(swap)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 5,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:24:49.900017Z",
+     "iopub.status.busy": "2025-09-14T22:24:49.899870Z",
+     "iopub.status.idle": "2025-09-14T22:24:49.911247Z",
+     "shell.execute_reply": "2025-09-14T22:24:49.910846Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "libor_curve = IborSingleCurve(value_dt, depos, [], swaps)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "Copyright (c) Dominic O'Kane 2020"
+   ]
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "base",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "codemirror_mode": {
+    "name": "ipython",
+    "version": 3
+   },
+   "file_extension": ".py",
+   "mimetype": "text/x-python",
+   "name": "python",
+   "nbconvert_exporter": "python",
+   "pygments_lexer": "ipython3",
+   "version": "3.13.7"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 4
+}
+
+```
+
+## Overview
+
+This is a .ipynb file containing 157 lines.
+

@@ -1,0 +1,492 @@
+# Documentation: FINANNUITY_Valuation.ipynb
+
+## File Metadata
+
+- **Path**: `notebooks/products/bonds/FINANNUITY_Valuation.ipynb`
+- **Type**: .ipynb
+- **Size**: 14,357 bytes
+- **Lines**: 473
+- **Characters**: 14,357
+
+## Original Source
+
+```ipynb
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "# ANNUITY CALCULATOR"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "In this notebook I genarate annuity cash flows."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 1,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:17:02.400239Z",
+     "iopub.status.busy": "2025-09-14T22:17:02.400074Z",
+     "iopub.status.idle": "2025-09-14T22:17:02.944626Z",
+     "shell.execute_reply": "2025-09-14T22:17:02.944247Z"
+    },
+    "scrolled": true,
+    "tags": []
+   },
+   "outputs": [],
+   "source": [
+    "from financepy.utils import *"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 2,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:17:02.946677Z",
+     "iopub.status.busy": "2025-09-14T22:17:02.946497Z",
+     "iopub.status.idle": "2025-09-14T22:17:03.659393Z",
+     "shell.execute_reply": "2025-09-14T22:17:03.659042Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "from financepy.products.bonds import *\n",
+    "from financepy.utils import *\n",
+    "from financepy.products.rates import *"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## CREATE AN ANNUITY STREAM"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "Calculate the cash flows on an annuity"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 3,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:17:03.661063Z",
+     "iopub.status.busy": "2025-09-14T22:17:03.660836Z",
+     "iopub.status.idle": "2025-09-14T22:17:03.677552Z",
+     "shell.execute_reply": "2025-09-14T22:17:03.677276Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "value_dt = Date(20, 6, 2018)\n",
+    "settle_dt = value_dt"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 4,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:17:03.678690Z",
+     "iopub.status.busy": "2025-09-14T22:17:03.678571Z",
+     "iopub.status.idle": "2025-09-14T22:17:03.680891Z",
+     "shell.execute_reply": "2025-09-14T22:17:03.680622Z"
+    },
+    "scrolled": true
+   },
+   "outputs": [],
+   "source": [
+    "maturity_dt = settle_dt.add_tenor(\"5Y\")  # Date(20, 9, 2028)\n",
+    "coupon = 0.05\n",
+    "freq_type = FrequencyTypes.SEMI_ANNUAL\n",
+    "cal_type = CalendarTypes.WEEKEND\n",
+    "bd_type = BusDayAdjustTypes.FOLLOWING\n",
+    "dg_type = DateGenRuleTypes.BACKWARD\n",
+    "basis_type = DayCountTypes.ACT_360\n",
+    "face = ONE_MILLION"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 5,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:17:03.681976Z",
+     "iopub.status.busy": "2025-09-14T22:17:03.681862Z",
+     "iopub.status.idle": "2025-09-14T22:17:03.684131Z",
+     "shell.execute_reply": "2025-09-14T22:17:03.683853Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "annuity = BondAnnuity(maturity_dt,coupon,freq_type,cal_type,\n",
+    "                         bd_type,dg_type,basis_type)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 6,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:17:03.684930Z",
+     "iopub.status.busy": "2025-09-14T22:17:03.684833Z",
+     "iopub.status.idle": "2025-09-14T22:17:03.688227Z",
+     "shell.execute_reply": "2025-09-14T22:17:03.687978Z"
+    },
+    "scrolled": true,
+    "tags": []
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "OBJECT TYPE: BondAnnuity\n",
+      "MATURITY DATE: 20-JUN-2023\n",
+      "FREQUENCY: FrequencyTypes.SEMI_ANNUAL\n",
+      "CALENDAR: CalendarTypes.WEEKEND\n",
+      "BUS_DAY_RULE: BusDayAdjustTypes.FOLLOWING\n",
+      "DATE_GEN_RULE: DateGenRuleTypes.BACKWARD\n",
+      "\n"
+     ]
+    }
+   ],
+   "source": [
+    "print(annuity)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 7,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:17:03.716281Z",
+     "iopub.status.busy": "2025-09-14T22:17:03.716094Z",
+     "iopub.status.idle": "2025-09-14T22:17:03.718700Z",
+     "shell.execute_reply": "2025-09-14T22:17:03.718486Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "face = 1000000"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 8,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:17:03.720344Z",
+     "iopub.status.busy": "2025-09-14T22:17:03.720200Z",
+     "iopub.status.idle": "2025-09-14T22:17:03.730415Z",
+     "shell.execute_reply": "2025-09-14T22:17:03.730162Z"
+    },
+    "tags": []
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "20-DEC-2018 , 25416.666666666668\n",
+      "20-JUN-2019 , 25277.777777777777\n",
+      "20-DEC-2019 , 25416.666666666668\n",
+      "22-JUN-2020 , 25694.44444444444\n",
+      "21-DEC-2020 , 25277.777777777777\n",
+      "21-JUN-2021 , 25277.777777777777\n",
+      "20-DEC-2021 , 25277.777777777777\n",
+      "20-JUN-2022 , 25277.777777777777\n",
+      "20-DEC-2022 , 25416.666666666668\n",
+      "20-JUN-2023 , 25277.777777777777\n"
+     ]
+    }
+   ],
+   "source": [
+    "annuity.print_payments(settle_dt, face)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## We can value the flows by discounting them"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "First we build a Libor swap curve"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 9,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:17:03.731413Z",
+     "iopub.status.busy": "2025-09-14T22:17:03.731293Z",
+     "iopub.status.idle": "2025-09-14T22:17:03.739633Z",
+     "shell.execute_reply": "2025-09-14T22:17:03.739395Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "depos = []\n",
+    "dc_type = DayCountTypes.ACT_360\n",
+    "fixed_freq = FrequencyTypes.SEMI_ANNUAL\n",
+    "swap_type = SwapTypes.PAY\n",
+    "swap1 = IborSwap(settle_dt,\"1Y\",swap_type,0.0500,fixed_freq,dc_type)\n",
+    "swap2 = IborSwap(settle_dt,\"2Y\",swap_type,0.0500,fixed_freq,dc_type)\n",
+    "swap3 = IborSwap(settle_dt,\"3Y\",swap_type,0.0500,fixed_freq,dc_type)\n",
+    "swap4 = IborSwap(settle_dt,\"4Y\",swap_type,0.0500,fixed_freq,dc_type)\n",
+    "swap5 = IborSwap(settle_dt,\"5Y\",swap_type,0.0500,fixed_freq,dc_type)\n",
+    "swaps = [swap1, swap2, swap3, swap4, swap5]\n",
+    "\n",
+    "libor_curve = IborSingleCurve(value_dt, depos, [], swaps)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 10,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:17:03.740694Z",
+     "iopub.status.busy": "2025-09-14T22:17:03.740580Z",
+     "iopub.status.idle": "2025-09-14T22:17:03.744124Z",
+     "shell.execute_reply": "2025-09-14T22:17:03.743820Z"
+    }
+   },
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "5.820766091346741e-11"
+      ]
+     },
+     "execution_count": 10,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "swap5.value(settle_dt, libor_curve)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 11,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:17:03.745081Z",
+     "iopub.status.busy": "2025-09-14T22:17:03.744978Z",
+     "iopub.status.idle": "2025-09-14T22:17:03.747363Z",
+     "shell.execute_reply": "2025-09-14T22:17:03.747094Z"
+    }
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "START DATE: 20-JUN-2018\n",
+      "MATURITY DATE: 20-JUN-2023\n",
+      "COUPON (%): 5.0\n",
+      "FREQUENCY: FrequencyTypes.SEMI_ANNUAL\n",
+      "DAY COUNT: DayCountTypes.ACT_360\n",
+      "\n",
+      "PAYMENTS VALUATION:\n",
+      "PAY_NUM | PAY_dt      | NOTIONAL | RATE | PMNT     | DF     | PV       | CUM_PV   \n",
+      "--------+-------------+----------+------+----------+--------+----------+----------\n",
+      "      1 | 20-DEC-2018 |  1000000 |  5.0 | 25416.67 | 0.9752 | 24786.65 |  24786.65\n",
+      "      2 | 20-JUN-2019 |  1000000 |  5.0 | 25277.78 | 0.9512 | 24043.46 |  48830.11\n",
+      "      3 | 20-DEC-2019 |  1000000 |  5.0 | 25416.67 | 0.9276 | 23575.62 |  72405.74\n",
+      "      4 | 22-JUN-2020 |  1000000 |  5.0 | 25694.44 | 0.9044 | 23236.96 |   95642.7\n",
+      "      5 | 21-DEC-2020 |  1000000 |  5.0 | 25277.78 | 0.8821 | 22297.24 | 117939.94\n",
+      "      6 | 21-JUN-2021 |  1000000 |  5.0 | 25277.78 | 0.8603 | 21746.81 | 139686.75\n",
+      "      7 | 20-DEC-2021 |  1000000 |  5.0 | 25277.78 | 0.8391 | 21210.65 | 160897.39\n",
+      "      8 | 20-JUN-2022 |  1000000 |  5.0 | 25277.78 | 0.8184 | 20687.71 |  181585.1\n",
+      "      9 | 20-DEC-2022 |  1000000 |  5.0 | 25416.67 | 0.7981 | 20285.76 | 201870.87\n",
+      "     10 | 20-JUN-2023 |  1000000 |  5.0 | 25277.78 | 0.7785 | 19677.53 | 221548.39\n"
+     ]
+    }
+   ],
+   "source": [
+    "swap5.print_fixed_leg_pv()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "Here are the flows on the fixed leg of the 5Y swap"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 12,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:17:03.749088Z",
+     "iopub.status.busy": "2025-09-14T22:17:03.748942Z",
+     "iopub.status.idle": "2025-09-14T22:17:03.751402Z",
+     "shell.execute_reply": "2025-09-14T22:17:03.751100Z"
+    }
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "START DATE: 20-JUN-2018\n",
+      "MATURITY DATE: 20-JUN-2023\n",
+      "SPREAD (BPS): 0.0\n",
+      "FREQUENCY: FrequencyTypes.QUARTERLY\n",
+      "DAY COUNT: DayCountTypes.THIRTY_E_360\n",
+      "\n",
+      "PAYMENTS VALUATION:\n",
+      "PAY_NUM | PAY_dt      | NOTIONAL | IBOR   | PMNT     | DF     | PV       | CUM_PV   \n",
+      "--------+-------------+----------+--------+----------+--------+----------+----------\n",
+      "      1 | 20-SEP-2018 |  1000000 | 5.0794 | 12698.47 | 0.9875 | 12539.24 |  12539.24\n",
+      "      2 | 20-DEC-2018 |  1000000 | 5.0238 | 12559.58 | 0.9752 | 12248.26 |  24787.49\n",
+      "      3 | 20-MAR-2019 |  1000000 | 4.9683 |  12420.7 | 0.9632 | 11964.22 |  36751.71\n",
+      "      4 | 20-JUN-2019 |  1000000 | 5.0794 | 12698.47 | 0.9512 |  12078.4 |  48830.11\n",
+      "      5 | 20-SEP-2019 |  1000000 | 5.0854 |  12713.4 | 0.9392 |  11940.8 |  60770.91\n",
+      "      6 | 20-DEC-2019 |  1000000 | 5.0297 | 12574.35 | 0.9276 | 11663.53 |  72434.44\n",
+      "      7 | 20-MAR-2020 |  1000000 | 5.0177 | 12544.34 | 0.9161 | 11491.54 |  83925.98\n",
+      "      8 | 22-JUN-2020 |  1000000 | 5.0697 | 12955.84 | 0.9044 | 11716.71 |   95642.7\n",
+      "      9 | 21-SEP-2020 |  1000000 |  5.074 | 12543.95 | 0.8932 | 11203.68 | 106846.37\n",
+      "     10 | 21-DEC-2020 |  1000000 | 5.0176 | 12543.97 | 0.8821 |  11064.9 | 117911.27\n",
+      "     11 | 22-MAR-2021 |  1000000 | 4.9745 | 12574.38 | 0.8711 | 10953.98 | 128865.25\n",
+      "     12 | 21-JUN-2021 |  1000000 |  5.088 | 12578.56 | 0.8603 |  10821.5 | 139686.75\n",
+      "     13 | 20-SEP-2021 |  1000000 | 5.0805 | 12560.16 | 0.8496 | 10671.64 | 150358.38\n",
+      "     14 | 20-DEC-2021 |  1000000 |  5.024 | 12559.96 | 0.8391 | 10539.09 | 160897.48\n",
+      "     15 | 21-MAR-2022 |  1000000 | 4.9688 | 12559.96 | 0.8287 | 10408.37 | 171305.84\n",
+      "     16 | 20-JUN-2022 |  1000000 | 5.0804 | 12559.96 | 0.8184 | 10279.26 |  181585.1\n",
+      "     17 | 20-SEP-2022 |  1000000 | 5.0794 | 12698.47 | 0.8082 |  10262.3 |  191847.4\n",
+      "     18 | 20-DEC-2022 |  1000000 | 5.0238 | 12559.57 | 0.7981 | 10024.15 | 201871.56\n",
+      "     19 | 20-MAR-2023 |  1000000 | 4.9683 |  12420.7 | 0.7883 |   9791.7 | 211663.25\n",
+      "     20 | 20-JUN-2023 |  1000000 | 5.0794 | 12698.46 | 0.7785 |  9885.14 | 221548.39\n"
+     ]
+    }
+   ],
+   "source": [
+    "swap5.print_float_leg_pv()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 13,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:17:03.752894Z",
+     "iopub.status.busy": "2025-09-14T22:17:03.752760Z",
+     "iopub.status.idle": "2025-09-14T22:17:03.754621Z",
+     "shell.execute_reply": "2025-09-14T22:17:03.754371Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "cleanValue = annuity.clean_price_from_discount_curve(settle_dt, libor_curve)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 14,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:17:03.755757Z",
+     "iopub.status.busy": "2025-09-14T22:17:03.755519Z",
+     "iopub.status.idle": "2025-09-14T22:17:03.757565Z",
+     "shell.execute_reply": "2025-09-14T22:17:03.757258Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "dirtyValue = annuity.dirty_price_from_discount_curve(settle_dt, libor_curve)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "The price of the annuity is quoted based on a par notional"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 15,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:17:03.759257Z",
+     "iopub.status.busy": "2025-09-14T22:17:03.759146Z",
+     "iopub.status.idle": "2025-09-14T22:17:03.761477Z",
+     "shell.execute_reply": "2025-09-14T22:17:03.761258Z"
+    }
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "CLEAN PRICE: 22154839.385148082\n",
+      "DIRTY PRICE: 22154839.385148082\n",
+      "ACCRD VALUE: 0.0\n"
+     ]
+    }
+   ],
+   "source": [
+    "print(\"CLEAN PRICE:\", cleanValue)\n",
+    "print(\"DIRTY PRICE:\", dirtyValue)\n",
+    "print(\"ACCRD VALUE:\", annuity.accrued_int)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "Copyright (c) 2020 Dominic O'Kane"
+   ]
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "Python 3",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "codemirror_mode": {
+    "name": "ipython",
+    "version": 3
+   },
+   "file_extension": ".py",
+   "mimetype": "text/x-python",
+   "name": "python",
+   "nbconvert_exporter": "python",
+   "pygments_lexer": "ipython3",
+   "version": "3.13.7"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 2
+}
+
+```
+
+## Overview
+
+This is a .ipynb file containing 473 lines.
+

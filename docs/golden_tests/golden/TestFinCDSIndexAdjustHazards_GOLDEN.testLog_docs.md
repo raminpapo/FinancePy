@@ -1,0 +1,40 @@
+# Documentation: TestFinCDSIndexAdjustHazards_GOLDEN.testLog
+
+## File Metadata
+
+- **Path**: `golden_tests/golden/TestFinCDSIndexAdjustHazards_GOLDEN.testLog`
+- **Type**: .testLog
+- **Size**: 762 bytes
+- **Lines**: 21
+- **Characters**: 762
+
+## Original Source
+
+```testLog
+File Created on:20251106_163454
+HEADER,LABEL,VALUE,
+RESULTS,AVERAGE SPD 3Y,19.82213091,
+RESULTS,AVERAGE SPD 5Y,36.03565061,
+RESULTS,AVERAGE SPD 7Y,50.13360504,
+RESULTS,AVERAGE SPD 10Y,63.66216269,
+BANNER,===================================================================
+HEADER,LABEL,VALUE,
+RESULTS,INTRINSIC SPD 3Y,19.67869857,
+RESULTS,INTRINSIC SPD 5Y,35.53775922,
+RESULTS,INTRINSIC SPD 7Y,49.00833375,
+RESULTS,INTRINSIC SPD 10Y,61.40760351,
+BANNER,===================================================================
+HEADER,TIME,
+RESULTS,1.51687503,
+HEADER,LABEL,VALUE,
+RESULTS,ADJUSTED INTRINSIC SPD 3Y,19.99841947,
+RESULTS,ADJUSTED INTRINSIC SPD 5Y,36.99767568,
+RESULTS,ADJUSTED INTRINSIC SPD 7Y,49.99612531,
+RESULTS,ADJUSTED INTRINSIC SPD 10Y,62.99523175,
+
+```
+
+## Overview
+
+This is a .testLog file containing 21 lines.
+

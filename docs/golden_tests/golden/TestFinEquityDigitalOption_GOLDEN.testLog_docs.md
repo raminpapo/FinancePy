@@ -1,0 +1,26 @@
+# Documentation: TestFinEquityDigitalOption_GOLDEN.testLog
+
+## File Metadata
+
+- **Path**: `golden_tests/golden/TestFinEquityDigitalOption_GOLDEN.testLog`
+- **Type**: .testLog
+- **Size**: 262 bytes
+- **Lines**: 7
+- **Characters**: 262
+
+## Original Source
+
+```testLog
+File Created on:20251106_163520
+HEADER,NumLoops,ValueBS,ValueMC,TIME,
+RESULTS,10000,0.46929021,0.46957441,0.00062490,
+RESULTS,20000,0.46929021,0.46974087,0.00080037,
+RESULTS,40000,0.46929021,0.46940794,0.00161648,
+RESULTS,80000,0.46929021,0.46935443,0.00354433,
+
+```
+
+## Overview
+
+This is a .testLog file containing 7 lines.
+

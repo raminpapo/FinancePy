@@ -1,0 +1,718 @@
+# Documentation: FINBONDCONVERTIBLE_ValuationAndConvergenceTest.ipynb
+
+## File Metadata
+
+- **Path**: `notebooks/products/bonds/FINBONDCONVERTIBLE_ValuationAndConvergenceTest.ipynb`
+- **Type**: .ipynb
+- **Size**: 43,436 bytes
+- **Lines**: 699
+- **Characters**: 43,436
+
+## Original Source
+
+```ipynb
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "# Convertible Bond Valuation - Convergence Analysis"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "Value a Convertible Bond using a Tree-Based model that incorporates the conversion option as well as the call and puts."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 1,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:17:07.376618Z",
+     "iopub.status.busy": "2025-09-14T22:17:07.376492Z",
+     "iopub.status.idle": "2025-09-14T22:17:07.594013Z",
+     "shell.execute_reply": "2025-09-14T22:17:07.593476Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "import numpy as np\n",
+    "import matplotlib.pyplot as plt"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 2,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:17:07.595647Z",
+     "iopub.status.busy": "2025-09-14T22:17:07.595486Z",
+     "iopub.status.idle": "2025-09-14T22:17:08.258973Z",
+     "shell.execute_reply": "2025-09-14T22:17:08.258653Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "from financepy.utils import *\n",
+    "from financepy.products.bonds import *\n",
+    "from financepy.market.curves import *"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## Creating the Convertible Bond"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "We set the maturity date, annualised coupon, coupon annual_frequency and convention for calculating accrued interest"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 3,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:17:08.260659Z",
+     "iopub.status.busy": "2025-09-14T22:17:08.260454Z",
+     "iopub.status.idle": "2025-09-14T22:17:08.275475Z",
+     "shell.execute_reply": "2025-09-14T22:17:08.274990Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "maturity_dt = Date(20, 3, 2023)\n",
+    "coupon = 0.0\n",
+    "freq_type = FrequencyTypes.SEMI_ANNUAL\n",
+    "accrualBasis = DayCountTypes.ACT_365F"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "We need to set the face amount and the conversion ratio. This is the number of shares you can convert to for that face amount."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 4,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:17:08.276833Z",
+     "iopub.status.busy": "2025-09-14T22:17:08.276692Z",
+     "iopub.status.idle": "2025-09-14T22:17:08.279240Z",
+     "shell.execute_reply": "2025-09-14T22:17:08.278978Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "face = 100.0\n",
+    "conversion_ratio = 5.0  # Number of shares for face amount"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "We can also delay the start of the conversion feature using the start convert date"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 5,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:17:08.280660Z",
+     "iopub.status.busy": "2025-09-14T22:17:08.280544Z",
+     "iopub.status.idle": "2025-09-14T22:17:08.282521Z",
+     "shell.execute_reply": "2025-09-14T22:17:08.282213Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "start_convert_dt = Date(20, 12, 2019)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "We can also set the call schedule - the price and date on which the issuer can call back the bond. This is given with reference to a price of 100. Making the call price very high means it will never be called. So the call has no impact."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 6,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:17:08.283490Z",
+     "iopub.status.busy": "2025-09-14T22:17:08.283379Z",
+     "iopub.status.idle": "2025-09-14T22:17:08.285533Z",
+     "shell.execute_reply": "2025-09-14T22:17:08.285206Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "call_price = 120 # Make call uneconomic so it does not impact pricing\n",
+    "call_dts = [Date(20, 3, 2020), Date(20, 3, 2021), Date(20, 3, 2022)]\n",
+    "call_prices = np.array([call_price, call_price, call_price])"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "We can also set the put schedule - the price and date on which the owner can put back the bond to the issuer. This is given with reference to a price of 100. Making the put price very low means it will never be put."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 7,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:17:08.286466Z",
+     "iopub.status.busy": "2025-09-14T22:17:08.286351Z",
+     "iopub.status.idle": "2025-09-14T22:17:08.288339Z",
+     "shell.execute_reply": "2025-09-14T22:17:08.288074Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "putPrice = 0.0 # Make call uneconomic so it does not impact pricing\n",
+    "put_dts = [Date(20, 3, 2020), Date(20, 3, 2021), Date(20, 3, 2022)]\n",
+    "put_prices = np.array([putPrice, putPrice, putPrice])"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "At this point we can create our bond."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 8,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:17:08.289237Z",
+     "iopub.status.busy": "2025-09-14T22:17:08.289128Z",
+     "iopub.status.idle": "2025-09-14T22:17:08.291243Z",
+     "shell.execute_reply": "2025-09-14T22:17:08.290930Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "bond = BondConvertible(maturity_dt, coupon, freq_type, start_convert_dt, conversion_ratio, call_dts, call_prices, put_dts, put_prices, accrualBasis)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "# Valuation"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "### No Calls and Puts"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "We need to specify the valuation date"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 9,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:17:08.292211Z",
+     "iopub.status.busy": "2025-09-14T22:17:08.292098Z",
+     "iopub.status.idle": "2025-09-14T22:17:08.294247Z",
+     "shell.execute_reply": "2025-09-14T22:17:08.293923Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "settle_dt = Date(31, 12, 2019)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "The model allows a discrete dividend schedule. We can use the FinSchedule class to do this."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 10,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:17:08.295144Z",
+     "iopub.status.busy": "2025-09-14T22:17:08.295036Z",
+     "iopub.status.idle": "2025-09-14T22:17:08.302770Z",
+     "shell.execute_reply": "2025-09-14T22:17:08.302085Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "dividend_schedule = Schedule(settle_dt, maturity_dt).schedule_dts()[1:]\n",
+    "dividend_yields = [0.01] * len(dividend_schedule)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "We then need to set up the market inputs. "
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 11,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:17:08.303894Z",
+     "iopub.status.busy": "2025-09-14T22:17:08.303777Z",
+     "iopub.status.idle": "2025-09-14T22:17:08.306269Z",
+     "shell.execute_reply": "2025-09-14T22:17:08.305947Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "stock_price = 20\n",
+    "stock_volatility = 0.30 # 30 percent\n",
+    "rate = 0.05\n",
+    "discount_curve = DiscountCurveFlat(settle_dt, rate, FrequencyTypes.ANNUAL)\n",
+    "credit_spread = 0.00\n",
+    "recovery_rate = 0.40 # 40 percent"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "The model is a binomial tree but you don't need to enter any tree details unless you want to as it defaults to 100 steps per year"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "We can now peform the valuation"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 12,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:17:08.307195Z",
+     "iopub.status.busy": "2025-09-14T22:17:08.307085Z",
+     "iopub.status.idle": "2025-09-14T22:17:08.333241Z",
+     "shell.execute_reply": "2025-09-14T22:17:08.332777Z"
+    }
+   },
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "{'cbprice': np.float64(109.73448110070586),\n",
+       " 'bond': np.float64(85.46491653997575),\n",
+       " 'delta': np.float64(2.9878835339742738),\n",
+       " 'gamma': np.float64(1.001353265428514),\n",
+       " 'theta': np.float64(109.31345846037485)}"
+      ]
+     },
+     "execution_count": 12,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "bond.value(settle_dt, stock_price, stock_volatility, dividend_schedule, dividend_yields,\n",
+    "           discount_curve, credit_spread, recovery_rate)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "'cbrice' is the bond price. 'bond' is the price of the bond alone without any conversion and without any puts or calls option"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## Impact of Calls"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 13,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:17:08.334563Z",
+     "iopub.status.busy": "2025-09-14T22:17:08.334427Z",
+     "iopub.status.idle": "2025-09-14T22:17:08.337009Z",
+     "shell.execute_reply": "2025-09-14T22:17:08.336772Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "call_price = 100000.0\n",
+    "call_prices = np.array([call_price, call_price, call_price])"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "Need to recreate the convertible bond."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 14,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:17:08.338459Z",
+     "iopub.status.busy": "2025-09-14T22:17:08.338175Z",
+     "iopub.status.idle": "2025-09-14T22:17:08.340467Z",
+     "shell.execute_reply": "2025-09-14T22:17:08.340183Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "bond = BondConvertible(maturity_dt, coupon, freq_type, start_convert_dt, conversion_ratio, call_dts, call_prices, put_dts, put_prices, accrualBasis)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 15,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:17:08.341390Z",
+     "iopub.status.busy": "2025-09-14T22:17:08.341284Z",
+     "iopub.status.idle": "2025-09-14T22:17:08.365534Z",
+     "shell.execute_reply": "2025-09-14T22:17:08.365194Z"
+    }
+   },
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "{'cbprice': np.float64(111.4282617425936),\n",
+       " 'bond': np.float64(85.46491653997575),\n",
+       " 'delta': np.float64(3.4297479279504275),\n",
+       " 'gamma': np.float64(0.817378351037334),\n",
+       " 'theta': np.float64(125.92922284966545)}"
+      ]
+     },
+     "execution_count": 15,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "bond.value(settle_dt, stock_price, stock_volatility, dividend_schedule, dividend_yields,\n",
+    "           discount_curve, credit_spread, recovery_rate)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## Stock Price Sensitivity"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "As the stock price goes up, the conversion options becomes more valuable"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 16,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:17:08.367316Z",
+     "iopub.status.busy": "2025-09-14T22:17:08.367165Z",
+     "iopub.status.idle": "2025-09-14T22:17:08.386182Z",
+     "shell.execute_reply": "2025-09-14T22:17:08.385880Z"
+    }
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "  StockPx     CB Price   Bond Price        Delta\n",
+      "     0.00      85.4649      85.4649       0.0000\n",
+      "     4.00      85.4819      85.4649       0.0282\n",
+      "     8.00      86.4021      85.4649       0.5501\n",
+      "    12.00      90.6543      85.4649       1.5947\n",
+      "    16.00      99.1995      85.4649       2.6294\n",
+      "    20.00     111.4283      85.4649       3.4297\n",
+      "    24.00     126.3526      85.4649       3.9905\n",
+      "    28.00     143.1370      85.4649       4.3776\n",
+      "    32.00     161.2960      85.4649       4.6745\n",
+      "    36.00     180.4177      85.4649       4.8710\n",
+      "    40.00     200.0973      85.4649       4.9645\n"
+     ]
+    }
+   ],
+   "source": [
+    "stock_prices = np.linspace(0,40,11)\n",
+    "print(\"%9s %12s %12s %12s\"% (\"StockPx\", \"CB Price\", \"Bond Price\", \"Delta\"))\n",
+    "\n",
+    "for stock_price in stock_prices:\n",
+    "    res = bond.value(settle_dt, stock_price, stock_volatility, dividend_schedule, dividend_yields,\n",
+    "                     discount_curve, credit_spread, recovery_rate)\n",
+    "    print(\"%9.2f %12.4f %12.4f %12.4f\"% (stock_price, res['cbprice'], res['bond'], res['delta']))"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "As expected the price rises with increasing stock price as the conversion option is more valuable"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## Convergence Testing"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "Set up the bond description"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 17,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:17:08.387390Z",
+     "iopub.status.busy": "2025-09-14T22:17:08.387261Z",
+     "iopub.status.idle": "2025-09-14T22:17:08.389329Z",
+     "shell.execute_reply": "2025-09-14T22:17:08.389037Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "settle_dt = Date(31, 12, 2019)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 18,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:17:08.390353Z",
+     "iopub.status.busy": "2025-09-14T22:17:08.390243Z",
+     "iopub.status.idle": "2025-09-14T22:17:08.392597Z",
+     "shell.execute_reply": "2025-09-14T22:17:08.392307Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "maturity_dt = Date(20, 3, 2023)\n",
+    "coupon = 0.0\n",
+    "freq_type = FrequencyTypes.SEMI_ANNUAL\n",
+    "accrualBasis = DayCountTypes.ACT_365F\n",
+    "\n",
+    "call_price = 100000.0 # Make call uneconomic so it does not impact pricing\n",
+    "call_dts = [] # [Date(20, 3, 2020)]\n",
+    "call_prices = np.array([]) # [call_price]\n",
+    "\n",
+    "putPrice = 0.0 # Make call uneconomic so it does not impact pricing\n",
+    "put_dts = [] # Date(20, 3, 2020)]\n",
+    "put_prices = np.array([]) # [putPrice]\n",
+    "\n",
+    "face = 100.0\n",
+    "start_convert_dt = settle_dt\n",
+    "conversion_ratio = 5.0  # Number of shares for face amount"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 19,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:17:08.394109Z",
+     "iopub.status.busy": "2025-09-14T22:17:08.394003Z",
+     "iopub.status.idle": "2025-09-14T22:17:08.396591Z",
+     "shell.execute_reply": "2025-09-14T22:17:08.396313Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "bond = BondConvertible(maturity_dt, coupon, freq_type, start_convert_dt, conversion_ratio, call_dts, call_prices, put_dts, put_prices, accrualBasis)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "Set up market"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 20,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:17:08.397631Z",
+     "iopub.status.busy": "2025-09-14T22:17:08.397527Z",
+     "iopub.status.idle": "2025-09-14T22:17:08.400015Z",
+     "shell.execute_reply": "2025-09-14T22:17:08.399699Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "stock_price = 20.0\n",
+    "stock_volatility = 0.10\n",
+    "rate = 0.05\n",
+    "discount_curve = DiscountCurveFlat(settle_dt, rate, FrequencyTypes.ANNUAL)\n",
+    "credit_spread = 0.0\n",
+    "recovery_rate = 0.0\n",
+    "dividend_schedule = [] # FinSchedule(settle_dt, maturity_dt).flows()[1:]\n",
+    "dividend_yields = [] # [0.0] * len(dividend_schedule)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "How many tree steps per year do we need to give an accurate price ? Let us check."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 21,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:17:08.401509Z",
+     "iopub.status.busy": "2025-09-14T22:17:08.401405Z",
+     "iopub.status.idle": "2025-09-14T22:17:08.544007Z",
+     "shell.execute_reply": "2025-09-14T22:17:08.543588Z"
+    }
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      " Steps/Yr     CB Price   Bond Price        Delta        Gamma\n",
+      "   100.00     132.7113      85.4649       4.1755       0.3364\n",
+      "   200.00     132.7074      85.4649       4.1761       0.5085\n",
+      "   400.00     132.7077      85.4649       4.1764       0.7534\n",
+      "  1000.00     132.7047      85.4649       4.1766       1.2406\n",
+      "  2000.00     132.7051      85.4649       4.1766       1.7907\n",
+      "  4000.00     132.7045      85.4649       4.1767       2.5689\n"
+     ]
+    }
+   ],
+   "source": [
+    "stock_price = 25.0\n",
+    "stock_volatility = 0.30\n",
+    "stepsPerYearList = [100, 200, 400, 1000, 2000, 4000]\n",
+    "cbPrices = []\n",
+    "\n",
+    "print(\"%9s %12s %12s %12s %12s\"% (\"Steps/Yr\", \"CB Price\", \"Bond Price\", \"Delta\",\"Gamma\"))\n",
+    "for num_steps_per_year in stepsPerYearList:\n",
+    "    res = bond.value(settle_dt, stock_price, stock_volatility, dividend_schedule, dividend_yields,\n",
+    "                     discount_curve, credit_spread, recovery_rate, num_steps_per_year)\n",
+    "    print(\"%9.2f %12.4f %12.4f %12.4f %12.4f\"% (num_steps_per_year, res['cbprice'], res['bond'], res['delta'], res['gamma']))\n",
+    "    cbPrices.append(res['cbprice'])"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 22,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:17:08.545230Z",
+     "iopub.status.busy": "2025-09-14T22:17:08.545109Z",
+     "iopub.status.idle": "2025-09-14T22:17:08.601831Z",
+     "shell.execute_reply": "2025-09-14T22:17:08.601435Z"
+    }
+   },
+   "outputs": [
+    {
+     "data": {
+      "image/png": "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",
+      "text/plain": [
+       "<Figure size 640x480 with 1 Axes>"
+      ]
+     },
+     "metadata": {},
+     "output_type": "display_data"
+    }
+   ],
+   "source": [
+    "plt.plot(stepsPerYearList,cbPrices);"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "Copyright (c) 2020 Dominic O'Kane"
+   ]
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "Python 3",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "codemirror_mode": {
+    "name": "ipython",
+    "version": 3
+   },
+   "file_extension": ".py",
+   "mimetype": "text/x-python",
+   "name": "python",
+   "nbconvert_exporter": "python",
+   "pygments_lexer": "ipython3",
+   "version": "3.13.7"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 2
+}
+
+```
+
+## Overview
+
+This is a .ipynb file containing 699 lines.
+

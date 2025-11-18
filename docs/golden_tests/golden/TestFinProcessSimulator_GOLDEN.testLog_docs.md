@@ -1,0 +1,38 @@
+# Documentation: TestFinProcessSimulator_GOLDEN.testLog
+
+## File Metadata
+
+- **Path**: `golden_tests/golden/TestFinProcessSimulator_GOLDEN.testLog`
+- **Type**: .testLog
+- **Size**: 922 bytes
+- **Lines**: 19
+- **Characters**: 922
+
+## Original Source
+
+```testLog
+File Created on:20251106_163545
+BANNER,######################## GBM NORMAL ###############################
+HEADER,PROCESS,TIME,
+RESULTS,GBM NORMAL,0.04264784,
+BANNER,######################## GBM ANTITHETIC ###########################
+RESULTS,GBM ANTITHETIC,0.04627776,
+BANNER,###################### HESTON euler ###############################
+RESULTS,HESTON EULER,0.07938576,
+BANNER,###################### HESTON EULERLOG ############################
+RESULTS,HESTON EULERLOG,0.07778525,
+BANNER,###################### HESTON QUADEXP #############################
+RESULTS,HESTON QUADEXP,0.13796735,
+BANNER,######################## VASICEK NORMAL ###########################
+RESULTS,VASICEK_NORMAL,0.03823638,
+BANNER,####################### VASICEK ANTITHETIC ########################
+RESULTS,VASICEK_NORMAL ANTI,0.03895736,
+BANNER,############################# CIR #################################
+RESULTS,CIR,0.04846430,
+
+```
+
+## Overview
+
+This is a .testLog file containing 19 lines.
+

@@ -1,0 +1,187 @@
+# Documentation: FINCDS_ForwardAndBackward.ipynb
+
+## File Metadata
+
+- **Path**: `notebooks/products/credit/FINCDS_ForwardAndBackward.ipynb`
+- **Type**: .ipynb
+- **Size**: 5,155 bytes
+- **Lines**: 168
+- **Characters**: 5,155
+
+## Original Source
+
+```ipynb
+{
+ "cells": [
+  {
+   "attachments": {},
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## Analysis of CDS Schedule Generation"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 1,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:21:48.884859Z",
+     "iopub.status.busy": "2025-09-14T22:21:48.884729Z",
+     "iopub.status.idle": "2025-09-14T22:21:50.228670Z",
+     "shell.execute_reply": "2025-09-14T22:21:50.228324Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "from financepy.utils import *\n",
+    "from financepy.products.credit import *"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 2,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:21:50.230375Z",
+     "iopub.status.busy": "2025-09-14T22:21:50.230197Z",
+     "iopub.status.idle": "2025-09-14T22:21:50.232815Z",
+     "shell.execute_reply": "2025-09-14T22:21:50.232493Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "set_date_format(DateFormatTypes.UK_LONGEST)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 3,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:21:50.234296Z",
+     "iopub.status.busy": "2025-09-14T22:21:50.234177Z",
+     "iopub.status.idle": "2025-09-14T22:21:50.249198Z",
+     "shell.execute_reply": "2025-09-14T22:21:50.248870Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "effective_dt = Date(20, 2, 2009)\n",
+    "maturity_dt = Date(20, 3, 2010)\n",
+    "running_cpn = 0.01"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 4,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:21:50.250397Z",
+     "iopub.status.busy": "2025-09-14T22:21:50.250273Z",
+     "iopub.status.idle": "2025-09-14T22:21:50.259233Z",
+     "shell.execute_reply": "2025-09-14T22:21:50.258926Z"
+    }
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "OBJECT TYPE: CDS\n",
+      "STEP-IN DATE: FRI 20 FEB 2009\n",
+      "MATURITY: SAT 20 MAR 2010\n",
+      "NOTIONAL: 36000000\n",
+      "RUN COUPON: 100.0bp\n",
+      "DAYCOUNT: DayCountTypes.ACT_360\n",
+      "FREQUENCY: FrequencyTypes.QUARTERLY\n",
+      "CALENDAR: CalendarTypes.WEEKEND\n",
+      "BUSDAYRULE: BusDayAdjustTypes.FOLLOWING\n",
+      "DATEGENRULE: DateGenRuleTypes.BACKWARD\n",
+      "ACCRUED DAYS: 60.0\n",
+      "PAYMENT_dt, YEAR_FRAC, ACCRUAL_START, ACCRUAL_END, FLOW\n",
+      "FRI 20 MAR 2009,     0.244444, MON 22 DEC 2008, THU 19 MAR 2009, 88000.000000\n",
+      "MON 22 JUN 2009,     0.261111, FRI 20 MAR 2009, SUN 21 JUN 2009, 94000.000000\n",
+      "MON 21 SEP 2009,     0.252778, MON 22 JUN 2009, SUN 20 SEP 2009, 91000.000000\n",
+      "MON 21 DEC 2009,     0.252778, MON 21 SEP 2009, SUN 20 DEC 2009, 91000.000000\n",
+      "MON 22 MAR 2010,     0.250000, MON 21 DEC 2009, SAT 20 MAR 2010, 90000.000000\n"
+     ]
+    }
+   ],
+   "source": [
+    "# Reference: https://www.cdsmodel.com/assets/cds-model/docs/Standard%20CDS%20Examples.pdf\n",
+    "cds_backward = CDS(effective_dt, maturity_dt, running_cpn, notional=36000000, dg_type=DateGenRuleTypes.BACKWARD)\n",
+    "print(cds_backward)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 5,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2025-09-14T22:21:50.260787Z",
+     "iopub.status.busy": "2025-09-14T22:21:50.260666Z",
+     "iopub.status.idle": "2025-09-14T22:21:50.263358Z",
+     "shell.execute_reply": "2025-09-14T22:21:50.263072Z"
+    }
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "OBJECT TYPE: CDS\n",
+      "STEP-IN DATE: FRI 20 FEB 2009\n",
+      "MATURITY: SAT 20 MAR 2010\n",
+      "NOTIONAL: 36000000\n",
+      "RUN COUPON: 100.0bp\n",
+      "DAYCOUNT: DayCountTypes.ACT_360\n",
+      "FREQUENCY: FrequencyTypes.QUARTERLY\n",
+      "CALENDAR: CalendarTypes.WEEKEND\n",
+      "BUSDAYRULE: BusDayAdjustTypes.FOLLOWING\n",
+      "DATEGENRULE: DateGenRuleTypes.FORWARD\n",
+      "ACCRUED DAYS: 0.0\n",
+      "PAYMENT_dt, YEAR_FRAC, ACCRUAL_START, ACCRUAL_END, FLOW\n",
+      "WED 20 MAY 2009,     0.247222, FRI 20 FEB 2009, TUE 19 MAY 2009, 89000.000000\n",
+      "THU 20 AUG 2009,     0.255556, WED 20 MAY 2009, WED 19 AUG 2009, 92000.000000\n",
+      "FRI 20 NOV 2009,     0.255556, THU 20 AUG 2009, THU 19 NOV 2009, 92000.000000\n",
+      "MON 22 FEB 2010,     0.261111, FRI 20 NOV 2009, SUN 21 FEB 2010, 94000.000000\n",
+      "MON 22 MAR 2010,     0.075000, MON 22 FEB 2010, SAT 20 MAR 2010, 27000.000000\n"
+     ]
+    }
+   ],
+   "source": [
+    "cds_forward = CDS(effective_dt, maturity_dt, running_cpn, notional=36000000, dg_type=DateGenRuleTypes.FORWARD)\n",
+    "print(cds_forward)"
+   ]
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "base",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "codemirror_mode": {
+    "name": "ipython",
+    "version": 3
+   },
+   "file_extension": ".py",
+   "mimetype": "text/x-python",
+   "name": "python",
+   "nbconvert_exporter": "python",
+   "pygments_lexer": "ipython3",
+   "version": "3.13.7"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 2
+}
+
+```
+
+## Overview
+
+This is a .ipynb file containing 168 lines.
+

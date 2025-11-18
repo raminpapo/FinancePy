@@ -1,0 +1,28 @@
+# Documentation: TestFinBondZeroCoupon_GOLDEN.testLog
+
+## File Metadata
+
+- **Path**: `golden_tests/golden/TestFinBondZeroCoupon_GOLDEN.testLog`
+- **Type**: .testLog
+- **Size**: 638 bytes
+- **Lines**: 9
+- **Characters**: 638
+
+## Original Source
+
+```testLog
+File Created on:20251106_163441
+HEADER,YTM,accrued,
+RESULTS,0.01399506,0.05523077,
+HEADER,bond_code,buy_date,buy_ytm,buy_price,sell_date,sell_ytm,sell_price,simple_return,irr,
+RESULTS,092103011.IB,07-OCT-2021,0.03700000,96.84857394,21-MAR-2022,0.09000000,96.29590544,-0.01262352,-0.01257988,
+RESULTS,092103011.IB,08-OCT-2021,0.03000000,97.43726642,22-AUG-2022,999.99000000,15.43353432,-0.96599365,-0.87936789,
+RESULTS,092103011.IB,06-OCT-2021,0.07000000,94.18382618,07-DEC-2021,0.03900000,97.29700912,0.19459402,0.21100076,
+RESULTS,092103011.IB,07-OCT-2021,0.30000000,79.12421418,28-OCT-2021,0.20000000,85.88235294,1.48453782,3.15591576,
+
+```
+
+## Overview
+
+This is a .testLog file containing 9 lines.
+

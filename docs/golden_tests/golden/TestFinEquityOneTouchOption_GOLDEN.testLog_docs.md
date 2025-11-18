@@ -1,0 +1,38 @@
+# Documentation: TestFinEquityOneTouchOption_GOLDEN.testLog
+
+## File Metadata
+
+- **Path**: `golden_tests/golden/TestFinEquityOneTouchOption_GOLDEN.testLog`
+- **Type**: .testLog
+- **Size**: 1,296 bytes
+- **Lines**: 19
+- **Characters**: 1,296
+
+## Original Source
+
+```testLog
+File Created on:20251106_163520
+HEADER,================================= CASH ONLY,
+HEADER,TYPE,VALUE,VALUE_MC,
+RESULTS,                    TouchOptionTypes.DOWN_AND_IN_CASH_AT_HIT , 10.15381,  9.88882,
+RESULTS,                 TouchOptionTypes.DOWN_AND_IN_CASH_AT_EXPIRY ,  9.77218,  9.51229,
+RESULTS,               TouchOptionTypes.DOWN_AND_OUT_CASH_OR_NOTHING ,  4.49627,  4.75615,
+HEADER,TYPE,VALUE,VALUE_MC,
+RESULTS,                      TouchOptionTypes.UP_AND_IN_CASH_AT_HIT , 11.28531, 11.11317,
+RESULTS,                   TouchOptionTypes.UP_AND_IN_CASH_AT_EXPIRY , 10.86668, 10.70133,
+RESULTS,                 TouchOptionTypes.UP_AND_OUT_CASH_OR_NOTHING ,  3.40176,  3.56711,
+BANNER,================= ASSET ONLY
+HEADER,TYPE,VALUE,VALUE_MC,
+RESULTS,                   TouchOptionTypes.DOWN_AND_IN_ASSET_AT_HIT , 67.69205, 65.92547,
+RESULTS,                TouchOptionTypes.DOWN_AND_IN_ASSET_AT_EXPIRY , 66.91760, 66.66667,
+RESULTS,              TouchOptionTypes.DOWN_AND_OUT_ASSET_OR_NOTHING , 36.51916, 38.66099,
+RESULTS,                     TouchOptionTypes.UP_AND_IN_ASSET_AT_HIT , 75.23538, 74.08783,
+RESULTS,                  TouchOptionTypes.UP_AND_IN_ASSET_AT_EXPIRY , 74.38596, 75.00000,
+RESULTS,                TouchOptionTypes.UP_AND_OUT_ASSET_OR_NOTHING , 19.19968, 20.00701,
+
+```
+
+## Overview
+
+This is a .testLog file containing 19 lines.
+

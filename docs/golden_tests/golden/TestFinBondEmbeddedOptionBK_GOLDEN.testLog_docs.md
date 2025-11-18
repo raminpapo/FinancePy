@@ -1,0 +1,31 @@
+# Documentation: TestFinBondEmbeddedOptionBK_GOLDEN.testLog
+
+## File Metadata
+
+- **Path**: `golden_tests/golden/TestFinBondEmbeddedOptionBK_GOLDEN.testLog`
+- **Type**: .testLog
+- **Size**: 457 bytes
+- **Lines**: 12
+- **Characters**: 457
+
+## Original Source
+
+```testLog
+File Created on:20251106_163437
+HEADER,BOND PRICE,PRICE,
+RESULTS,Bond Pure Price:,102.07456540,
+HEADER,TIME,Numtime_steps,BondWithOption,BondPure,
+RESULTS,1.41935420,100,102.35076939,102.06026369,
+RESULTS,0.00287271,150,102.33894782,102.06026367,
+HEADER,BOND PRICE,PRICE,
+RESULTS,Bond Pure Price:,95.07291923,
+HEADER,TIME,Numtime_steps,BondWithOption,BondPure,
+RESULTS,0.00381565,100,89.75464880,95.06144060,
+RESULTS,0.00832915,150,89.77380346,95.06144107,
+
+```
+
+## Overview
+
+This is a .testLog file containing 12 lines.
+
